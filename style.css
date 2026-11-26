@@ -1321,8 +1321,10 @@ button {
 .sheet-image-caption {
     margin-top: 2px;
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.2;
     text-align: center;
+    white-space: pre-line;
+    width: 100%;
 }
 
 .sheet-company {

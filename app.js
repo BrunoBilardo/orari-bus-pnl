@@ -186,7 +186,8 @@
                 maxWidth: 240,
                 caption: '',
                 captionSize: 8.5,
-                captionColor: '#374151'
+                captionColor: '#374151',
+                captionAlign: 'center'
             },
             {
                 id: 'blk-company',
@@ -491,6 +492,8 @@
         // Pagina 4: Stile
         styleSubtab: 'presets',
         stylePreviewMode: 'route',
+        stylePreviewRouteId: appData.routes[0]?.id || '',
+        stylePreviewStop: '',
         stylePreviewFormat: 'A4',
         stylePreviewOrientation: 'portrait',
         stylePreviewZoom: 'fit',
@@ -893,7 +896,7 @@
                 mediaHtml = `<div style="padding:6px 10px;border:1px dashed #94a3b8;border-radius:4px;font-size:9px;color:#64748b;">Immagine non caricata</div>`;
             }
             const capHtml = blk.caption
-                ? `<div class="sheet-image-caption" style="font-size:calc(${Number(blk.captionSize) || 8.5}px * var(--st-fmt-scale, 1));color:${escHtml(blk.captionColor || '#374151')};">${escHtml(blk.caption)}</div>`
+                ? `<div class="sheet-image-caption" style="font-size:calc(${Number(blk.captionSize) || 8.5}px * var(--st-fmt-scale, 1));color:${escHtml(blk.captionColor || '#374151')};text-align:${escHtml(blk.captionAlign || 'center')};">${escHtml(blk.caption)}</div>`
                 : '';
             return `<div class="sheet-header-block sheet-block-image" style="--blk-h:${h}px;--blk-mw:${mw}px;">${mediaHtml}${capHtml}</div>`;
         }
@@ -2288,12 +2291,24 @@
                             <input type="range" class="blk-range" data-prop="maxWidth" min="60" max="420" step="10" value="${Number(blk.maxWidth) || 240}" />
                           </div>
                         </div>
-                        <div class="grid-2">
-                          <div class="field">
-                            <label class="field-label">Didascalia sotto immagine</label>
-                            <input type="text" class="input blk-inp" data-prop="caption" value="${escHtml(blk.caption || '')}" placeholder="Es. Comune di Pantelleria" style="padding:5px 8px;font-size:12.5px;" />
+                        <div class="field">
+                          <label class="field-label">Didascalia sotto immagine (supporta più righe con Invio)</label>
+                          <textarea class="textarea blk-inp" data-prop="caption" rows="2" placeholder="Es. Comune di Pantelleria&#10;Servizio Trasporti">${escHtml(blk.caption || '')}</textarea>
+                        </div>
+                        <div class="grid-3">
+                          <div class="range-row">
+                            <label class="field-label">Dim. Didascalia <span>${Number(blk.captionSize) || 8.5}px</span></label>
+                            <input type="range" class="blk-range" data-prop="captionSize" min="6" max="16" step="0.5" value="${Number(blk.captionSize) || 8.5}" />
                           </div>
-                          <label class="color-field" style="align-self:end;"><span>Colore Didascalia</span><input type="color" class="blk-color" data-prop="captionColor" value="${escHtml(blk.captionColor || '#374151')}" /></label>
+                          <label class="color-field"><span>Colore</span><input type="color" class="blk-color" data-prop="captionColor" value="${escHtml(blk.captionColor || '#374151')}" /></label>
+                          <div class="field">
+                            <label class="field-label">Allineamento</label>
+                            <select class="select blk-sel" data-prop="captionAlign" style="padding:4px 6px;font-size:12px;">
+                              <option value="left" ${blk.captionAlign === 'left' ? 'selected' : ''}>Sinistra</option>
+                              <option value="center" ${(blk.captionAlign || 'center') === 'center' ? 'selected' : ''}>Centro</option>
+                              <option value="right" ${blk.captionAlign === 'right' ? 'selected' : ''}>Destra</option>
+                            </select>
+                          </div>
                         </div>
                       </div>`;
                 } else if (blk.type === 'company') {
@@ -2378,10 +2393,10 @@
             }
 
             return `
-              <div class="block-card" draggable="true" data-idx="${idx}" data-bid="${escHtml(blk.id)}">
+              <div class="block-card" draggable="false" data-idx="${idx}" data-bid="${escHtml(blk.id)}">
                 <div class="block-card-head">
                   <div class="row" style="gap:6px;flex:1;min-width:150px;">
-                    <span class="block-drag-handle" title="Trascina per riordinare">⠿</span>
+                    <span class="block-drag-handle" title="Trascina da qui per riordinare">⠿</span>
                     <input type="checkbox" class="blk-vis" ${blk.visible ? 'checked' : ''} title="Mostra/Nascondi sul foglio" />
                     <div style="min-width:0;">
                       <div style="font-weight:700;font-size:12.5px;line-height:1.2;">${escHtml(blk.label || typeTagMap[blk.type] || 'Blocco')}</div>
@@ -2404,21 +2419,42 @@
               </div>`;
         }).join('');
 
-        // Bind eventi sui blocchi
+        // Bind eventi sui blocchi (drag abilitato solo tramite maniglia .block-drag-handle)
         let dragSrcIdx = null;
         listEl.querySelectorAll('.block-card').forEach(card => {
             const idx = Number(card.dataset.idx);
             const blk = appData.header.blocks[idx];
+            const handle = card.querySelector('.block-drag-handle');
+            let allowDrag = false;
 
+            if (handle) {
+                const enableDrag = () => {
+                    allowDrag = true;
+                    card.draggable = true;
+                };
+                handle.addEventListener('pointerdown', enableDrag);
+                handle.addEventListener('mousedown', enableDrag);
+            }
+
+            const resetDrag = () => {
+                allowDrag = false;
+                card.draggable = false;
+                card.classList.remove('dragging');
+                listEl.querySelectorAll('.block-card').forEach(c => c.classList.remove('drag-over'));
+            };
+
+            card.addEventListener('pointerup', resetDrag);
+            card.addEventListener('mouseup', resetDrag);
             card.addEventListener('dragstart', (e) => {
+                if (!allowDrag) {
+                    e.preventDefault();
+                    return;
+                }
                 dragSrcIdx = idx;
                 card.classList.add('dragging');
                 e.dataTransfer.effectAllowed = 'move';
             });
-            card.addEventListener('dragend', () => {
-                card.classList.remove('dragging');
-                listEl.querySelectorAll('.block-card').forEach(c => c.classList.remove('drag-over'));
-            });
+            card.addEventListener('dragend', resetDrag);
             card.addEventListener('dragover', (e) => {
                 e.preventDefault();
                 card.classList.add('drag-over');
@@ -2713,8 +2749,58 @@
         document.getElementById('ft-sigName').value = ft.sigName || '';
     }
 
+    function populateStylePreviewSelectors() {
+        const modeSel = document.getElementById('style-preview-mode');
+        const stopSel = document.getElementById('style-preview-stop');
+        if (!modeSel || !stopSel) return;
+
+        if (!appData.routes.some(r => r.id === uiState.stylePreviewRouteId)) {
+            uiState.stylePreviewRouteId = appData.routes[0]?.id || '';
+        }
+
+        const routeOpts = appData.routes.map(r => {
+            const val = `route::${r.id}`;
+            const sel = uiState.stylePreviewMode === 'route' && uiState.stylePreviewRouteId === r.id ? 'selected' : '';
+            return `<option value="${escHtml(val)}" ${sel}>${escHtml(r.name)}</option>`;
+        }).join('');
+
+        modeSel.innerHTML = `
+          <optgroup label="Singola Tratta">${routeOpts}</optgroup>
+          <optgroup label="Altre Modalità">
+            <option value="multistop" ${uiState.stylePreviewMode === 'multistop' ? 'selected' : ''}>Fermata Multi-Linea</option>
+            <option value="fullboard" ${uiState.stylePreviewMode === 'fullboard' ? 'selected' : ''}>Tabellone Completo</option>
+          </optgroup>`;
+
+        if (uiState.stylePreviewMode === 'fullboard') {
+            stopSel.style.display = 'none';
+            return;
+        }
+
+        stopSel.style.display = '';
+        if (uiState.stylePreviewMode === 'multistop') {
+            const stops = getAllIslandStops();
+            if (!uiState.stylePreviewStop || !stops.some(s => normStop(s) === normStop(uiState.stylePreviewStop))) {
+                uiState.stylePreviewStop = stops.find(s => normStop(s) === 'capolinea pantelleria') || stops[0] || '';
+            }
+            stopSel.innerHTML = stops.map(s =>
+                `<option value="${escHtml(s)}" ${normStop(s) === normStop(uiState.stylePreviewStop) ? 'selected' : ''}>${escHtml(s)}</option>`
+            ).join('');
+        } else {
+            const route = appData.routes.find(r => r.id === uiState.stylePreviewRouteId) || appData.routes[0];
+            const stops = route ? getRouteUniqueStops(route) : [];
+            if (uiState.stylePreviewStop !== '' && !stops.some(s => normStop(s) === normStop(uiState.stylePreviewStop))) {
+                uiState.stylePreviewStop = stops.find(s => normStop(s) === 'scauri') || stops[1] || stops[0] || '';
+            } else if (!uiState.stylePreviewStop && stops.length) {
+                uiState.stylePreviewStop = stops.find(s => normStop(s) === 'scauri') || stops[1] || stops[0] || '';
+            }
+            stopSel.innerHTML = `<option value="__none__">— Nessuna fermata —</option>` + stops.map(s =>
+                `<option value="${escHtml(s)}" ${normStop(s) === normStop(uiState.stylePreviewStop) ? 'selected' : ''}>${escHtml(s)}</option>`
+            ).join('');
+        }
+    }
+
     function renderStyleLivePreview() {
-        const sampleRoute = appData.routes[0];
+        const sampleRoute = appData.routes.find(r => r.id === uiState.stylePreviewRouteId) || appData.routes[0];
         if (!sampleRoute) return;
         const fmt = uiState.stylePreviewFormat || 'A4';
         const ori = uiState.stylePreviewOrientation || 'portrait';
@@ -2729,14 +2815,13 @@
         let html = '';
         if (pMode === 'multistop') {
             const stops = getAllIslandStops();
-            const cap = stops.find(s => normStop(s) === 'capolinea pantelleria') || stops[0] || '';
+            const cap = uiState.stylePreviewStop || stops.find(s => normStop(s) === 'capolinea pantelleria') || stops[0] || '';
             html = renderSheetHtml({ mode: 'multistop', highlightStop: cap, format: fmt, orientation: ori, tableLayout: 'auto' });
         } else if (pMode === 'fullboard') {
             html = renderSheetHtml({ mode: 'fullboard', format: fmt, orientation: ori, tableLayout: 'auto' });
         } else {
-            const stops = getRouteUniqueStops(sampleRoute);
-            const sampleStop = stops.find(s => normStop(s) === 'scauri') || stops[1] || stops[0] || '';
-            html = renderSheetHtml({ mode: 'route', route: sampleRoute, direction: 'both', highlightStop: sampleStop, format: fmt, orientation: ori, tableLayout: 'auto' });
+            const hlStop = uiState.stylePreviewStop === '__none__' ? '' : uiState.stylePreviewStop;
+            html = renderSheetHtml({ mode: 'route', route: sampleRoute, direction: 'both', highlightStop: hlStop, format: fmt, orientation: ori, tableLayout: 'auto' });
         }
 
         const vp = document.getElementById('style-preview-viewport');
@@ -2767,6 +2852,7 @@
             renderCustomTemplatesPanel();
             renderStylePresetsGrid();
             syncStyleInputsFromState();
+            populateStylePreviewSelectors();
             renderStyleLivePreview();
         }
     }
@@ -3488,7 +3574,8 @@
                 maxWidth: 200,
                 caption: '',
                 captionSize: 8.5,
-                captionColor: '#374151'
+                captionColor: '#374151',
+                captionAlign: 'center'
             };
             appData.header.blocks.push(newBlk);
             uiState.expandedHeaderBlockId = newBlk.id;
@@ -3686,7 +3773,23 @@
 
         // Anteprima Pagina 4
         document.getElementById('style-preview-mode').addEventListener('change', (e) => {
-            uiState.stylePreviewMode = e.target.value;
+            const v = e.target.value;
+            if (v.startsWith('route::')) {
+                uiState.stylePreviewMode = 'route';
+                uiState.stylePreviewRouteId = v.slice(7);
+                const r = appData.routes.find(x => x.id === uiState.stylePreviewRouteId);
+                const stops = r ? getRouteUniqueStops(r) : [];
+                uiState.stylePreviewStop = stops.find(s => normStop(s) === 'scauri') || stops[1] || stops[0] || '';
+            } else {
+                uiState.stylePreviewMode = v;
+                uiState.stylePreviewStop = '';
+            }
+            populateStylePreviewSelectors();
+            renderStyleLivePreview();
+        });
+
+        document.getElementById('style-preview-stop').addEventListener('change', (e) => {
+            uiState.stylePreviewStop = e.target.value;
             renderStyleLivePreview();
         });
 

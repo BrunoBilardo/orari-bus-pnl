@@ -1018,11 +1018,15 @@
                             </div>
                             <div class="row">
                                 <select id="style-preview-mode" class="select"
-                                    style="width:auto;padding:4px 8px;font-size:12px;">
-                                    <option value="route">Singola Tratta (Scauri)</option>
-                                    <option value="multistop">Multi-Linea (Capolinea Pantelleria)</option>
+                                    style="width:auto;max-width:240px;padding:4px 8px;font-size:12px;"
+                                    title="Tratta o modalità anteprima">
+                                    <option value="route">Singola Tratta</option>
+                                    <option value="multistop">Fermata Multi-Linea</option>
                                     <option value="fullboard">Tabellone Completo</option>
                                 </select>
+                                <select id="style-preview-stop" class="select"
+                                    style="width:auto;max-width:190px;padding:4px 8px;font-size:12px;"
+                                    title="Fermata evidenziata nell'anteprima"></select>
                                 <select id="style-preview-format" class="select"
                                     style="width:auto;padding:4px 8px;font-size:12px;">
                                     <option value="A4|portrait">A4 Verticale</option>
