@@ -210,17 +210,27 @@ button {
 }
 
 @media (min-width: 1081px) {
-    #view-style .style-sidebar {
+    .split-layout > aside {
+        position: sticky;
+        top: 70px;
         max-height: calc(100vh - 82px);
         overflow-y: auto;
-        padding-right: 4px;
+        overscroll-behavior: contain;
+        padding-right: 6px;
+        padding-bottom: 16px;
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 transparent;
     }
 
-    #view-style .preview-shell {
+    .split-layout > aside > .card {
+        flex-shrink: 0;
+    }
+
+    .split-layout > .preview-shell {
         position: sticky;
         top: 70px;
         height: calc(100vh - 82px);
-        min-height: 760px;
+        min-height: 540px;
     }
 }
 
