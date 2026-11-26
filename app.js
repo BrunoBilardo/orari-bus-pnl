@@ -1,41 +1,25 @@
 (function () {
     'use strict';
 
-    /* =========================================================================
-       1. LOGO VETTORIALE FEDELE MARSALA TRAVEL BUS (MTB)
-       ========================================================================= */
-    const DEFAULT_MTB_SVG = `
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 138" role="img" aria-label="Logo Marsala Travel Bus MTB">
-    <path d="M 27 24 L 18 28 L 10 47 L 15 49 L 23 32 L 30 29 Z" fill="#4A4D50"/>
-    <path d="M 10 120 C 7 110 8 76 17 44 C 24 22 39 14 58 14 C 95 14 150 31 218 51 C 266 65 304 71 329 64 C 349 58 361 42 364 11 C 365 8 367 8 366 12 C 363 47 351 64 328 70 C 299 78 260 71 212 58 C 160 44 123 33 102 35 C 84 37 73 48 68 65 L 55 104 C 52 114 45 119 34 119 L 17 117 C 13 116 12 118 14 121 C 24 126 42 126 57 123 C 62 122 65 119 67 115 L 62 125 C 44 131 20 131 10 120 Z" fill="#4A4D50"/>
-    <path d="M 22 46 C 28 28 40 21 56 21 C 69 21 75 26 73 36 L 56 97 C 53 107 47 111 36 111 L 19 109 C 14 108 13 104 14 96 C 15 79 18 60 22 46 Z" fill="#FFFFFF"/>
-    <g fill="#E8A81E">
-      <polygon points="88,52 90.4,57.2 96,57.8 91.8,61.6 93,67.2 88,64.3 83,67.2 84.2,61.6 80,57.8 85.6,57.2"/>
-      <polygon points="101,41 102.9,45.2 107.5,45.7 104.1,48.8 105,53.3 101,51 97,53.3 97.9,48.8 94.5,45.7 99.1,45.2"/>
-      <polygon points="116,35 117.7,38.7 121.7,39.1 118.7,41.8 119.5,45.8 116,43.8 112.5,45.8 113.3,41.8 110.3,39.1 114.3,38.7"/>
-      <polygon points="131,37 132.4,40 135.7,40.4 133.2,42.6 133.9,45.8 131,44.2 128.1,45.8 128.8,42.6 126.3,40.4 129.6,40"/>
-      <polygon points="143,41 144.1,43.4 146.7,43.7 144.8,45.5 145.3,48.1 143,46.8 140.7,48.1 141.2,45.5 139.3,43.7 141.9,43.4"/>
-    </g>
-    <path d="M 73 98 C 138 80 218 75 299 81 C 228 92 146 104 65 119 Z" fill="#E8A81E"/>
-    <path d="M 65 122 C 146 107 224 94 295 83 L 280 87 C 214 98 142 111 66 125 Z" fill="#343A40"/>
-    <g fill="none" stroke="#343A40" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M 107 69 C 102 68 101 61 106 57 C 112 53 119 56 116 66 L 106 94 M 114 68 C 118 57 129 55 129 65 L 122 89 M 127 68 C 132 57 142 56 141 66 L 135 88 C 134 92 138 93 142 89"/>
-      <path d="M 146 61 C 151 54 166 54 176 58 C 181 60 183 56 181 54"/>
-      <path d="M 164 57 L 154 91 C 152 96 146 97 143 93"/>
-      <path d="M 178 60 L 169 91"/>
-      <path d="M 173 61 C 180 54 195 55 194 65 C 193 72 183 75 176 75 C 185 75 193 79 190 88 C 187 95 174 96 168 92"/>
-    </g>
-    <g fill="none" stroke="#4A4D50" stroke-linecap="round">
-      <path d="M 102 126 C 95 120 100 110 115 108 C 130 106 142 112 140 120 C 138 128 121 132 108 129" stroke-width="4"/>
-      <path d="M 109 124 C 106 120 109 115 117 114 C 125 113 132 116 131 120 C 130 124 121 126 113 125" stroke-width="2.2"/>
-    </g>
-  </svg>`.trim();
+    const SHARED = window.TPL_SHARED_DATA || {};
+    const DEFAULT_MTB_SVG = SHARED.mtbSvg || '';
 
     /* =========================================================================
        2. DATI PRECARICATI UFFICIALI (14 SETTEMBRE 2026) & PRESET DI STILE
        ========================================================================= */
     const STORAGE_KEY = 'mtb_pantelleria_v1';
-    const DEFAULT_QR_URL = 'https://pantelleria.comune.digital/trasporti-dal-15-giugno';
+    const DEFAULT_QR_URL = SHARED.defaultQrUrl || 'https://pantelleria.comune.digital/trasporti-dal-15-giugno';
+    const DEFAULT_VIEWER_URL = SHARED.defaultViewerUrl || 'https://brunobilardo.github.io/orari-bus-pnl/orari.html';
+
+    function detectViewerBaseUrl() {
+        try {
+            const loc = window.location;
+            if (loc && /^https?:/i.test(loc.protocol) && !/^(localhost|127\.0\.0\.1)$/i.test(loc.hostname)) {
+                return new URL('orari.html', loc.href).href;
+            }
+        } catch (_) {}
+        return DEFAULT_VIEWER_URL;
+    }
 
     const STYLE_PRESETS = {
         minimal: {
@@ -314,200 +298,26 @@
         return copy;
     }
 
+    function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+    }
+
     function getDefaultData() {
         return {
             version: 2,
+            activeTemplateId: null,
+            customTemplates: [],
             header: getDefaultHeader(),
             banner: getDefaultBanner(),
             footer: getDefaultFooter(),
             qr: {
+                mode: 'smart',
+                viewerBaseUrl: detectViewerBaseUrl(),
                 globalUrl: DEFAULT_QR_URL,
                 stopUrls: {}
             },
             style: cloneStylePreset('minimal'),
-            routes: [
-                {
-                    id: 'linea-rekale',
-                    name: 'Linea Pantelleria - Rekale',
-                    legend: '° Ingresso Piazza Grazia  |  °° Transito via Kazzen',
-                    qrUrl: '',
-                    andata: {
-                        title: 'Linea Pantelleria - Rekale',
-                        tripLabel: 'Corsa Andata n°',
-                        trips: ['1', '2', '3°°', '4', '5°', '6', '7'],
-                        stops: [
-                            { name: 'Capolinea Pantelleria', times: ['06:25', '07:45', '11:40', '13:05', '14:10', '16:40', '19:15'] },
-                            { name: 'Mursia', times: ['06:30', '07:50', '', '13:10', '14:15', '16:45', '19:20'] },
-                            { name: 'Sesi', times: ['06:32', '07:52', '', '13:12', '14:17', '16:47', '19:22'] },
-                            { name: 'Punta Fram', times: ['06:33', '07:53', '', '13:13', '14:18', '16:48', '19:23'] },
-                            { name: 'Suvaki', times: ['06:34', '07:54', '', '13:14', '14:19', '16:49', '19:24'] },
-                            { name: 'Via Kazzen', times: ['', '', '11:42', '', '', '', ''] },
-                            { name: 'Dakalè', times: ['', '', '11:47', '', '', '', ''] },
-                            { name: 'Piazza Grazia', times: ['', '', '11:52', '', '14:22', '', ''] },
-                            { name: 'Grotta di Sateria', times: ['06:40', '08:00', '11:55', '13:20', '14:25', '16:55', '19:30'] },
-                            { name: 'Bivio Porto di Scauri', times: ['06:45', '08:05', '12:00', '13:25', '14:30', '17:00', '19:35'] },
-                            { name: 'Scauri', times: ['06:47', '08:07', '12:02', '13:27', '14:32', '17:02', '19:37'] },
-                            { name: 'Capolinea Rekale', times: ['06:55', '08:15', '12:10', '13:35', '14:40', '17:10', '19:45'] }
-                        ]
-                    },
-                    ritorno: {
-                        title: 'Linea Rekale - Pantelleria',
-                        tripLabel: 'Corsa Ritorno n°',
-                        trips: ['1°', '2', '3', '4', '5', '6°', '7'],
-                        stops: [
-                            { name: 'Capolinea Rekale', times: ['07:00', '08:20', '12:15', '13:35', '14:45', '17:15', '19:50'] },
-                            { name: 'Scauri', times: ['07:08', '08:25', '12:20', '13:40', '14:53', '17:23', '19:58'] },
-                            { name: 'Bivio Porto di Scauri', times: ['07:10', '08:30', '12:25', '13:45', '14:55', '17:25', '20:00'] },
-                            { name: 'Grotta di Sateria', times: ['07:14', '08:34', '12:29', '13:49', '14:59', '17:29', '20:04'] },
-                            { name: 'Piazza Grazia', times: ['07:20', '', '', '', '', '17:35', ''] },
-                            { name: 'Dakalè', times: ['', '', '', '', '', '', ''] },
-                            { name: 'Via Kazzen', times: ['', '', '', '', '', '', ''] },
-                            { name: 'Suvaki', times: ['07:26', '08:38', '12:33', '13:53', '15:03', '17:41', '20:08'] },
-                            { name: 'Punta Fram', times: ['07:28', '08:40', '12:35', '13:55', '15:05', '17:43', '20:10'] },
-                            { name: 'Sesi', times: ['07:29', '08:43', '12:38', '13:58', '15:08', '17:44', '20:13'] },
-                            { name: 'Mursia', times: ['07:30', '08:45', '12:40', '14:00', '15:10', '17:45', '20:15'] },
-                            { name: 'Capolinea Pantelleria', times: ['07:35', '08:50', '12:45', '14:05', '15:15', '17:50', '20:20'] }
-                        ]
-                    }
-                },
-                {
-                    id: 'linea-bugeber',
-                    name: 'Linea Pantelleria - Bugeber',
-                    legend: '',
-                    qrUrl: '',
-                    andata: {
-                        title: 'Linea Pantelleria - Bugeber',
-                        tripLabel: 'Corsa Andata n°',
-                        trips: ['1', '2'],
-                        stops: [
-                            { name: 'Capolinea Pantelleria', times: ['07:40', '13:05'] },
-                            { name: 'Bue Marino', times: ['07:42', '13:07'] },
-                            { name: 'Punta Karuscia', times: ['07:45', '13:10'] },
-                            { name: 'Campobello', times: ['07:50', '13:15'] },
-                            { name: 'Bivio Lago di Venere', times: ['07:52', '13:17'] },
-                            { name: 'Capolinea Bugeber', times: ['08:05', '13:30'] }
-                        ]
-                    },
-                    ritorno: {
-                        title: 'Linea Bugeber - Pantelleria',
-                        tripLabel: 'Corsa Ritorno n°',
-                        trips: ['1', '2'],
-                        stops: [
-                            { name: 'Capolinea Bugeber', times: ['08:05', '13:30'] },
-                            { name: 'Bivio Lago di Venere', times: ['08:13', '13:43'] },
-                            { name: 'Campobello', times: ['08:18', '13:48'] },
-                            { name: 'Punta Karuscia', times: ['08:20', '13:50'] },
-                            { name: 'Bue Marino', times: ['08:23', '13:53'] },
-                            { name: 'Capolinea Pantelleria', times: ['08:25', '13:55'] }
-                        ]
-                    }
-                },
-                {
-                    id: 'linea-tracino',
-                    name: 'Linea Pantelleria - Tracino',
-                    legend: '',
-                    qrUrl: '',
-                    andata: {
-                        title: 'Linea Pantelleria - Tracino',
-                        tripLabel: 'Corsa Andata n°',
-                        trips: ['1', '2', '3', '4', '5', '6', '7'],
-                        stops: [
-                            { name: 'Capolinea Pantelleria', times: ['06:35', '07:45', '11:40', '13:05', '14:10', '16:40', '19:15'] },
-                            { name: 'Bue Marino', times: ['06:37', '07:47', '11:42', '13:07', '14:12', '16:42', '19:17'] },
-                            { name: 'Punta Karuscia', times: ['06:40', '07:50', '11:45', '13:10', '14:15', '16:45', '19:20'] },
-                            { name: 'Campobello', times: ['06:43', '07:53', '11:48', '13:13', '14:18', '16:48', '19:23'] },
-                            { name: 'Bivio Lago di Venere', times: ['06:45', '07:55', '11:50', '13:15', '14:20', '16:50', '19:25'] },
-                            { name: 'Kattibuale', times: ['06:47', '07:57', '11:52', '13:17', '14:22', '16:52', '19:27'] },
-                            { name: 'Punta Spadillo', times: ['06:50', '08:00', '11:55', '13:20', '14:25', '16:55', '19:30'] },
-                            { name: 'Bivio Kamma Gadir', times: ['06:55', '08:05', '12:00', '13:25', '14:30', '17:00', '19:35'] },
-                            { name: 'Kamma', times: ['06:57', '08:07', '12:02', '13:27', '14:32', '17:02', '19:37'] },
-                            { name: 'Capolinea Tracino', times: ['07:05', '08:15', '12:10', '13:35', '14:40', '17:10', '19:45'] }
-                        ]
-                    },
-                    ritorno: {
-                        title: 'Linea Tracino - Pantelleria',
-                        tripLabel: 'Corsa Ritorno n°',
-                        trips: ['1', '2', '3', '4', '5', '6', '7'],
-                        stops: [
-                            { name: 'Capolinea Tracino', times: ['07:10', '08:20', '12:15', '13:35', '14:45', '17:15', '19:50'] },
-                            { name: 'Kamma', times: ['07:15', '08:25', '12:20', '13:40', '14:50', '17:20', '19:55'] },
-                            { name: 'Bivio Kamma Gadir', times: ['07:20', '08:30', '12:25', '13:45', '14:55', '17:25', '20:00'] },
-                            { name: 'Punta Spadillo', times: ['07:25', '08:35', '12:30', '13:50', '15:00', '17:30', '20:05'] },
-                            { name: 'Kattibuale', times: ['07:28', '08:38', '12:33', '13:53', '15:03', '17:33', '20:08'] },
-                            { name: 'Bivio Lago di Venere', times: ['07:30', '08:40', '12:35', '13:55', '15:05', '17:35', '20:10'] },
-                            { name: 'Campobello', times: ['07:32', '08:42', '12:37', '13:57', '15:07', '17:37', '20:12'] },
-                            { name: 'Punta Karuscia', times: ['07:35', '08:45', '12:40', '14:00', '15:10', '17:40', '20:15'] },
-                            { name: 'Bue Marino', times: ['07:38', '08:48', '12:43', '14:03', '15:13', '17:43', '20:18'] },
-                            { name: 'Capolinea Pantelleria', times: ['07:40', '08:50', '12:45', '14:05', '15:15', '17:45', '20:20'] }
-                        ]
-                    }
-                },
-                {
-                    id: 'linea-siba',
-                    name: 'Linea Pantelleria - Aeroporto - Buccuram - Sibà',
-                    legend: '',
-                    qrUrl: '',
-                    andata: {
-                        title: 'Linea Pantelleria - Aeroporto - Buccuram - Sibà',
-                        tripLabel: 'Corsa Andata n°',
-                        trips: ['1', '2', '3', '4'],
-                        stops: [
-                            { name: 'Capolinea Pantelleria', times: ['06:00', '11:40', '14:10', '17:55'] },
-                            { name: 'Via Salibi', times: ['06:03', '11:43', '14:13', '17:58'] },
-                            { name: 'Acropoli San Marco', times: ['06:05', '11:45', '14:15', '18:00'] },
-                            { name: 'Santuario Margana', times: ['06:10', '11:50', '14:20', '18:05'] },
-                            { name: 'Aeroporto', times: ['06:12', '11:52', '14:22', '18:07'] },
-                            { name: 'Buccuram', times: ['', '12:08', '14:38', '18:23'] },
-                            { name: 'Capolinea Sibà', times: ['06:45', '12:15', '14:45', '18:30'] }
-                        ]
-                    },
-                    ritorno: {
-                        title: 'Linea Sibà - Buccuram - Aeroporto - Pantelleria',
-                        tripLabel: 'Corsa Ritorno n°',
-                        trips: ['1', '2', '3', '4'],
-                        stops: [
-                            { name: 'Capolinea Sibà', times: ['07:10', '12:20', '14:50', '18:35'] },
-                            { name: 'Buccuram', times: ['07:20', '', '', ''] },
-                            { name: 'Aeroporto', times: ['07:25', '12:35', '15:05', '18:50'] },
-                            { name: 'Santuario Margana', times: ['07:27', '12:37', '15:07', '18:52'] },
-                            { name: 'Acropoli San Marco', times: ['07:29', '12:39', '15:09', '18:54'] },
-                            { name: 'Via Salibi', times: ['07:32', '12:42', '15:12', '18:57'] },
-                            { name: 'Capolinea Pantelleria', times: ['07:40', '12:50', '15:20', '19:05'] }
-                        ]
-                    }
-                },
-                {
-                    id: 'linea-aeroporto',
-                    name: 'Linea Pantelleria - Aeroporto',
-                    legend: '',
-                    qrUrl: '',
-                    andata: {
-                        title: 'Linea Pantelleria - Aeroporto',
-                        tripLabel: 'Corsa di Andata n°',
-                        trips: ['1', '2', '3', '4', '5', '6', '7'],
-                        stops: [
-                            { name: 'Capolinea Pantelleria', times: ['06:00', '08:25', '11:40', '14:10', '16:10', '17:55', '20:20'] },
-                            { name: 'Lungomare P. Borsellino', times: ['06:01', '08:26', '11:41', '14:11', '16:11', '17:56', '20:21'] },
-                            { name: 'Borgo Italia', times: ['06:02', '08:27', '11:42', '14:12', '16:12', '17:57', '20:22'] },
-                            { name: 'Guardia Costiera', times: ['06:03', '08:28', '11:43', '14:13', '16:13', '17:58', '20:23'] },
-                            { name: 'Via Salibi', times: ['06:05', '08:30', '11:45', '14:15', '16:15', '18:00', '20:25'] },
-                            { name: 'Aeroporto', times: ['06:12', '08:37', '11:52', '14:22', '16:22', '18:07', '20:32'] }
-                        ]
-                    },
-                    ritorno: {
-                        title: 'Linea Aeroporto - Pantelleria',
-                        tripLabel: 'Corsa di Ritorno n°',
-                        trips: ['1', '2', '3', '4', '5', '6', '7'],
-                        stops: [
-                            { name: 'Aeroporto', times: ['07:25', '08:50', '12:35', '15:05', '16:23', '18:50', '20:35'] },
-                            { name: 'Via Salibi', times: ['07:35', '09:00', '12:45', '15:15', '16:33', '19:00', '20:45'] },
-                            { name: 'Via Venezia', times: ['07:36', '09:01', '12:46', '15:16', '16:34', '19:01', '20:46'] },
-                            { name: 'Via Napoli', times: ['07:37', '09:02', '12:47', '15:17', '16:35', '19:02', '20:47'] },
-                            { name: 'Capolinea Pantelleria', times: ['07:40', '09:05', '12:50', '15:20', '16:38', '19:05', '20:50'] }
-                        ]
-                    }
-                }
-            ]
+            routes: SHARED.getDefaultRoutesClone ? SHARED.getDefaultRoutesClone() : []
         };
     }
 
@@ -589,17 +399,49 @@
         delete parsedStyle.bannerPalette;
         const style = { ...def.style, ...parsedStyle };
 
+        // Migrazione modelli personalizzati
+        const customTemplates = Array.isArray(parsed.customTemplates)
+            ? parsed.customTemplates
+                .filter(t => t && typeof t === 'object' && t.id && t.name)
+                .map(t => sanitizeTemplateData(t))
+            : [];
+        const activeTemplateId = customTemplates.some(t => t.id === parsed.activeTemplateId)
+            ? parsed.activeTemplateId
+            : null;
+
         return {
             version: 2,
+            activeTemplateId,
+            customTemplates,
             header,
             banner,
             footer,
             qr: {
+                mode: parsed.qr?.mode === 'comune' ? 'comune' : def.qr.mode,
+                viewerBaseUrl: (parsed.qr?.viewerBaseUrl || '').trim() || def.qr.viewerBaseUrl,
                 globalUrl: parsed.qr?.globalUrl || def.qr.globalUrl,
                 stopUrls: { ...(parsed.qr?.stopUrls || {}) }
             },
             style,
             routes: Array.isArray(parsed.routes) && parsed.routes.length > 0 ? parsed.routes : def.routes
+        };
+    }
+
+    function sanitizeTemplateData(raw) {
+        const normalized = migrateAndMergeData({
+            header: raw?.header,
+            banner: raw?.banner,
+            footer: raw?.footer,
+            style: raw?.style
+        });
+        return {
+            id: String(raw?.id || ('tpl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6))),
+            name: String(raw?.name || 'Modello Personalizzato').trim() || 'Modello Personalizzato',
+            updatedAt: raw?.updatedAt || new Date().toISOString(),
+            style: normalized.style,
+            header: normalized.header,
+            banner: normalized.banner,
+            footer: normalized.footer
         };
     }
 
@@ -649,13 +491,30 @@
         // Pagina 4: Stile
         styleSubtab: 'presets',
         stylePreviewMode: 'route',
+        stylePreviewFormat: 'A4',
         stylePreviewOrientation: 'portrait',
+        stylePreviewZoom: 'fit',
         expandedHeaderBlockId: appData.header.blocks[0]?.id || null
     };
+
+    function syncActiveTemplateFromCurrent() {
+        if (!appData.activeTemplateId) return;
+        const tpl = (appData.customTemplates || []).find(t => t.id === appData.activeTemplateId);
+        if (!tpl) {
+            appData.activeTemplateId = null;
+            return;
+        }
+        tpl.style = deepClone(appData.style);
+        tpl.header = deepClone(appData.header);
+        tpl.banner = deepClone(appData.banner);
+        tpl.footer = deepClone(appData.footer);
+        tpl.updatedAt = new Date().toISOString();
+    }
 
     let saveTimer = null;
     function saveData(showStatus = true) {
         try {
+            syncActiveTemplateFromCurrent();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             if (showStatus) {
                 const badgeText = document.getElementById('save-status-text');
@@ -712,9 +571,14 @@
     }
 
     let modalConfirmCb = null;
+    let modalIsPrompt = false;
     function openConfirmModal(title, message, onConfirm, confirmLabel = 'Conferma', danger = false) {
+        modalIsPrompt = false;
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-message').textContent = message;
+        const inp = document.getElementById('modal-input');
+        inp.style.display = 'none';
+        inp.value = '';
         const btnOk = document.getElementById('modal-confirm');
         btnOk.textContent = confirmLabel;
         btnOk.className = danger ? 'btn btn-danger' : 'btn btn-primary';
@@ -722,9 +586,25 @@
         document.getElementById('custom-modal').classList.add('open');
     }
 
+    function openPromptModal(title, message, defaultValue, onSubmit, confirmLabel = 'Salva') {
+        modalIsPrompt = true;
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-message').textContent = message;
+        const inp = document.getElementById('modal-input');
+        inp.style.display = 'block';
+        inp.value = defaultValue || '';
+        const btnOk = document.getElementById('modal-confirm');
+        btnOk.textContent = confirmLabel;
+        btnOk.className = 'btn btn-primary';
+        modalConfirmCb = onSubmit;
+        document.getElementById('custom-modal').classList.add('open');
+        setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    }
+
     function closeConfirmModal() {
         document.getElementById('custom-modal').classList.remove('open');
         modalConfirmCb = null;
+        modalIsPrompt = false;
     }
 
     /* Ottimizzazione automatica immagini raster grandi per non saturare localStorage */
@@ -878,6 +758,16 @@
         return count;
     }
 
+    function buildSmartViewerUrl(stopName, routeObj) {
+        const base = (appData.qr.viewerBaseUrl || DEFAULT_VIEWER_URL).trim() || DEFAULT_VIEWER_URL;
+        const params = [];
+        if (routeObj && routeObj.id) params.push(`linea=${encodeURIComponent(routeObj.id)}`);
+        if (stopName && String(stopName).trim()) params.push(`fermata=${encodeURIComponent(String(stopName).trim())}`);
+        if (!params.length) return base;
+        const sep = base.includes('?') ? '&' : '?';
+        return `${base}${sep}${params.join('&')}`;
+    }
+
     function resolveQrUrl(stopName, routeObj) {
         const stopKey = stopName ? Object.keys(appData.qr.stopUrls || {}).find(k => normStop(k) === normStop(stopName)) : null;
         if (stopKey && appData.qr.stopUrls[stopKey]?.trim()) {
@@ -885,6 +775,13 @@
         }
         if (routeObj && routeObj.qrUrl?.trim()) {
             return { url: routeObj.qrUrl.trim(), source: 'Tratta' };
+        }
+        if (appData.qr.mode !== 'comune') {
+            const url = buildSmartViewerUrl(stopName, routeObj);
+            if (routeObj && stopName) return { url, source: 'Diretto Linea + Fermata' };
+            if (stopName) return { url, source: 'Diretto Fermata' };
+            if (routeObj) return { url, source: 'Diretto Linea' };
+            return { url, source: 'Diretto Orari' };
         }
         const fallback = (appData.qr.globalUrl || DEFAULT_QR_URL).trim() || DEFAULT_QR_URL;
         return { url: fallback, source: 'Predefinito' };
@@ -1447,13 +1344,17 @@
 
         let scale = 0.5;
         if (zoomMode === 'fit') {
-            const availW = Math.max(260, viewportEl.clientWidth - 44);
-            const availH = Math.max(360, viewportEl.clientHeight - 44);
+            const availW = Math.max(260, viewportEl.clientWidth - 40);
+            const availH = Math.max(360, viewportEl.clientHeight - 40);
             scale = Math.min(availW / sheetPxW, availH / sheetPxH, 1.0);
             if (sheetsHtmlArray.length > 1) {
                 scale = Math.min(availW / sheetPxW, 0.72);
             }
             scale = Math.max(0.22, +scale.toFixed(3));
+        } else if (zoomMode === 'width') {
+            const availW = Math.max(260, viewportEl.clientWidth - 40);
+            scale = Math.max(0.25, Math.min(availW / sheetPxW, 1.5));
+            scale = +scale.toFixed(3);
         } else {
             scale = Number(zoomMode) || 0.5;
         }
@@ -1633,9 +1534,19 @@
         ).join('');
 
         const qPreset = document.getElementById('quick-preset-select');
-        qPreset.innerHTML = Object.values(STYLE_PRESETS).map(p =>
-            `<option value="${p.id}" ${appData.style.id === p.id ? 'selected' : ''}>${escHtml(p.name)}</option>`
-        ).join('') + (appData.style.id === 'custom' ? `<option value="custom" selected>Stile Personalizzato</option>` : '');
+        const customTpls = appData.customTemplates || [];
+        const customOpts = customTpls.length
+            ? `<optgroup label="I Miei Modelli Personalizzati">` +
+                customTpls.map(t => `<option value="tpl::${escHtml(t.id)}" ${appData.activeTemplateId === t.id ? 'selected' : ''}>★ ${escHtml(t.name)}</option>`).join('') +
+              `</optgroup>`
+            : '';
+        const presetOpts = `<optgroup label="Preset Predefiniti">` +
+            Object.values(STYLE_PRESETS).map(p =>
+                `<option value="${p.id}" ${!appData.activeTemplateId && appData.style.id === p.id ? 'selected' : ''}>${escHtml(p.name)}</option>`
+            ).join('') +
+            (!appData.activeTemplateId && appData.style.id === 'custom' ? `<option value="custom" selected>Bozza Personalizzata</option>` : '') +
+            `</optgroup>`;
+        qPreset.innerHTML = customOpts + presetOpts;
 
         document.getElementById('single-ctrl-route').style.display = uiState.singleMode === 'route' ? 'flex' : 'none';
         document.getElementById('single-ctrl-multistop').style.display = uiState.singleMode === 'multistop' ? 'flex' : 'none';
@@ -2063,23 +1974,40 @@
 
     /* Sotto-scheda 3C: Gestione Link QR */
     function renderQrManager() {
+        const mode = appData.qr.mode === 'comune' ? 'comune' : 'smart';
+        document.querySelectorAll('#qr-mode-group .seg-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.qrmode === mode);
+        });
+        const modeBadge = document.getElementById('qr-mode-badge');
+        if (modeBadge) {
+            modeBadge.textContent = mode === 'smart' ? 'Diretto Orari Mobile' : 'Portale Comune / Manuale';
+            modeBadge.className = mode === 'smart' ? 'badge badge-green' : 'badge badge-amber';
+        }
+        const smartBox = document.getElementById('qr-smart-settings');
+        if (smartBox) smartBox.style.display = mode === 'smart' ? 'flex' : 'none';
+
+        const viewerInp = document.getElementById('qr-viewer-base-url');
+        if (viewerInp) viewerInp.value = appData.qr.viewerBaseUrl || DEFAULT_VIEWER_URL;
+        const openBtn = document.getElementById('btn-qr-open-viewer');
+        if (openBtn) openBtn.href = appData.qr.viewerBaseUrl || DEFAULT_VIEWER_URL;
+
         const globalInp = document.getElementById('qr-global-url');
         globalInp.value = appData.qr.globalUrl || DEFAULT_QR_URL;
         document.getElementById('qr-global-mini').innerHTML = generateQrSvg(globalInp.value);
 
         const rWrap = document.getElementById('qr-routes-table-wrap');
         rWrap.innerHTML = `<div class="stack-sm">` + appData.routes.map(r => {
-            const effUrl = r.qrUrl?.trim() || appData.qr.globalUrl || DEFAULT_QR_URL;
+            const res = resolveQrUrl('', r);
             return `
               <div style="border:1px solid var(--ui-border);border-radius:8px;padding:10px;background:#f8fafc;">
                 <div class="row-between" style="margin-bottom:6px;">
                   <strong style="font-size:13px;">${escHtml(r.name)}</strong>
-                  <span class="badge ${r.qrUrl?.trim() ? 'badge-green' : ''}">${r.qrUrl?.trim() ? 'Link Tratta' : 'Usa Globale'}</span>
+                  <span class="badge ${r.qrUrl?.trim() ? 'badge-green' : (mode === 'smart' ? 'badge-blue' : '')}">${escHtml(res.source)}</span>
                 </div>
                 <div class="row" style="flex-wrap:nowrap;">
-                  <input type="url" class="input qr-route-inp" data-rid="${escHtml(r.id)}" value="${escHtml(r.qrUrl || '')}" placeholder="Eredita link globale..." style="font-size:12.5px;" />
-                  <div class="qr-mini-box" id="qr-mini-r-${escHtml(r.id)}" style="width:42px;height:42px;flex-shrink:0;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:2px;">
-                    ${generateQrSvg(effUrl)}
+                  <input type="url" class="input qr-route-inp" data-rid="${escHtml(r.id)}" value="${escHtml(r.qrUrl || '')}" placeholder="${escHtml(res.url)}" style="font-size:12.5px;" />
+                  <div class="qr-mini-box" id="qr-mini-r-${escHtml(r.id)}" style="width:42px;height:42px;flex-shrink:0;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:2px;" title="${escHtml(res.url)}">
+                    ${generateQrSvg(res.url)}
                   </div>
                 </div>
               </div>`;
@@ -2090,9 +2018,12 @@
                 const route = appData.routes.find(r => r.id === inp.dataset.rid);
                 if (!route) return;
                 route.qrUrl = inp.value.trim();
-                const eff = route.qrUrl || appData.qr.globalUrl || DEFAULT_QR_URL;
+                const res = resolveQrUrl('', route);
                 const mini = document.getElementById(`qr-mini-r-${route.id}`);
-                if (mini) mini.innerHTML = generateQrSvg(eff);
+                if (mini) {
+                    mini.innerHTML = generateQrSvg(res.url);
+                    mini.title = res.url;
+                }
                 scheduleSave();
             });
         });
@@ -2108,18 +2039,18 @@
         sWrap.innerHTML = `<div class="stack-sm">` + allStops.map((stop, idx) => {
             const existingKey = Object.keys(appData.qr.stopUrls || {}).find(k => normStop(k) === normStop(stop));
             const customVal = existingKey ? (appData.qr.stopUrls[existingKey] || '') : '';
-            const effUrl = customVal.trim() || appData.qr.globalUrl || DEFAULT_QR_URL;
+            const res = resolveQrUrl(stop, null);
 
             return `
               <div style="border:1px solid var(--ui-border);border-radius:8px;padding:9px;background:#fff;">
                 <div class="row-between" style="margin-bottom:5px;">
                   <strong style="font-size:12.5px;">${escHtml(stop)}</strong>
-                  <span class="badge ${customVal.trim() ? 'badge-amber' : ''}">${customVal.trim() ? 'Personalizzato' : 'Predefinito'}</span>
+                  <span class="badge ${customVal.trim() ? 'badge-amber' : (appData.qr.mode !== 'comune' ? 'badge-blue' : '')}">${customVal.trim() ? 'Personalizzato' : escHtml(res.source)}</span>
                 </div>
                 <div class="row" style="flex-wrap:nowrap;">
-                  <input type="url" class="input qr-stop-inp" data-stop="${escHtml(stop)}" data-idx="${idx}" value="${escHtml(customVal)}" placeholder="Lascia vuoto per ereditare..." style="font-size:12px;padding:6px 8px;" />
-                  <div id="qr-mini-s-${idx}" style="width:40px;height:40px;flex-shrink:0;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:2px;">
-                    ${generateQrSvg(effUrl)}
+                  <input type="url" class="input qr-stop-inp" data-stop="${escHtml(stop)}" data-idx="${idx}" value="${escHtml(customVal)}" placeholder="${escHtml(res.url)}" style="font-size:12px;padding:6px 8px;" />
+                  <div id="qr-mini-s-${idx}" style="width:40px;height:40px;flex-shrink:0;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:2px;" title="${escHtml(res.url)}">
+                    ${generateQrSvg(res.url)}
                   </div>
                 </div>
               </div>`;
@@ -2131,9 +2062,12 @@
                 const val = inp.value.trim();
                 if (val) appData.qr.stopUrls[stopName] = val;
                 else delete appData.qr.stopUrls[stopName];
-                const eff = val || appData.qr.globalUrl || DEFAULT_QR_URL;
+                const res = resolveQrUrl(stopName, null);
                 const mini = document.getElementById(`qr-mini-s-${inp.dataset.idx}`);
-                if (mini) mini.innerHTML = generateQrSvg(eff);
+                if (mini) {
+                    mini.innerHTML = generateQrSvg(res.url);
+                    mini.title = res.url;
+                }
                 scheduleSave();
             });
         });
@@ -2161,14 +2095,147 @@
         });
     }
 
+    function renderCustomTemplatesPanel() {
+        const sel = document.getElementById('custom-template-select');
+        const badge = document.getElementById('tpl-active-badge');
+        const hint = document.getElementById('tpl-sync-hint');
+        if (!sel) return;
+
+        const tpls = appData.customTemplates || [];
+        const activeTpl = tpls.find(t => t.id === appData.activeTemplateId) || null;
+        if (appData.activeTemplateId && !activeTpl) appData.activeTemplateId = null;
+
+        sel.innerHTML = `<option value="">— Bozza libera (nessun modello attivo) —</option>` +
+            tpls.map(t => `<option value="${escHtml(t.id)}" ${t.id === appData.activeTemplateId ? 'selected' : ''}>${escHtml(t.name)}</option>`).join('');
+
+        if (activeTpl) {
+            badge.textContent = `Attivo: ${activeTpl.name}`;
+            badge.className = 'badge badge-green';
+            hint.textContent = `Ogni modifica a stile, frontespizio, banner o footer viene salvata automaticamente in "${activeTpl.name}".`;
+        } else {
+            badge.textContent = 'Bozza libera';
+            badge.className = 'badge';
+            hint.textContent = 'Clicca "+ Salva Nuovo" per salvare questo stile/layout come modello riutilizzabile.';
+        }
+
+        const hasActive = !!activeTpl;
+        document.getElementById('btn-tpl-rename').disabled = !hasActive;
+        document.getElementById('btn-tpl-del').disabled = !hasActive;
+        document.getElementById('btn-tpl-export-one').disabled = !hasActive;
+        document.getElementById('btn-tpl-rename').style.opacity = hasActive ? '1' : '0.45';
+        document.getElementById('btn-tpl-del').style.opacity = hasActive ? '1' : '0.45';
+        document.getElementById('btn-tpl-export-one').style.opacity = hasActive ? '1' : '0.45';
+    }
+
+    function selectCustomTemplate(tplId) {
+        if (!tplId) {
+            appData.activeTemplateId = null;
+            saveData();
+            renderCustomTemplatesPanel();
+            populateSingleControls();
+            showToast('Modalità Bozza libera attiva.', 'info');
+            return;
+        }
+        const tpl = (appData.customTemplates || []).find(t => t.id === tplId);
+        if (!tpl) return;
+
+        appData.activeTemplateId = tpl.id;
+        appData.style = deepClone(tpl.style);
+        appData.header = deepClone(tpl.header);
+        appData.banner = deepClone(tpl.banner);
+        appData.footer = deepClone(tpl.footer);
+        uiState.expandedHeaderBlockId = appData.header.blocks[0]?.id || null;
+
+        saveData();
+        renderCustomTemplatesPanel();
+        renderStylePresetsGrid();
+        syncStyleInputsFromState();
+        populateSingleControls();
+        renderStyleLivePreview();
+        if (uiState.activeTab === 'single') renderSinglePreview();
+        if (uiState.activeTab === 'batch') renderBatchPreview();
+        showToast(`Modello "${tpl.name}" caricato!`, 'success');
+    }
+
+    function exportTemplatesBundle(templatesList, filename) {
+        const payload = {
+            type: 'mtb-template-bundle',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            templates: templatesList.map(t => sanitizeTemplateData(t))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    function importTemplatesFromJson(parsed) {
+        let incoming = [];
+        if (parsed && parsed.type === 'mtb-template-bundle' && Array.isArray(parsed.templates)) {
+            incoming = parsed.templates;
+        } else if (Array.isArray(parsed)) {
+            incoming = parsed;
+        } else if (parsed && Array.isArray(parsed.customTemplates) && parsed.customTemplates.length) {
+            incoming = parsed.customTemplates;
+        } else if (parsed && (parsed.style || parsed.header || parsed.banner || parsed.footer)) {
+            incoming = [{
+                id: parsed.id || ('tpl-' + Date.now()),
+                name: parsed.name || 'Modello Importato',
+                style: parsed.style,
+                header: parsed.header,
+                banner: parsed.banner,
+                footer: parsed.footer
+            }];
+        }
+
+        if (!incoming.length) {
+            throw new Error('Nessun modello valido trovato nel file JSON.');
+        }
+
+        if (!Array.isArray(appData.customTemplates)) appData.customTemplates = [];
+        let added = 0;
+        let updated = 0;
+        let lastId = null;
+
+        incoming.forEach(raw => {
+            const clean = sanitizeTemplateData(raw);
+            const idx = appData.customTemplates.findIndex(t => t.id === clean.id);
+            if (idx >= 0) {
+                appData.customTemplates[idx] = clean;
+                updated++;
+            } else {
+                appData.customTemplates.push(clean);
+                added++;
+            }
+            lastId = clean.id;
+        });
+
+        saveData();
+        if (incoming.length === 1 && lastId) {
+            selectCustomTemplate(lastId);
+        } else {
+            renderCustomTemplatesPanel();
+            populateSingleControls();
+        }
+        showToast(`Importazione completata: ${added} nuovi, ${updated} aggiornati.`, 'success');
+    }
+
     function applyStylePreset(presetId) {
         const preset = STYLE_PRESETS[presetId];
         if (!preset) return;
+        appData.activeTemplateId = null;
         appData.style = cloneStylePreset(presetId);
         if (preset.bannerPalette) {
             Object.assign(appData.banner, preset.bannerPalette);
         }
         saveData();
+        renderCustomTemplatesPanel();
         syncStyleInputsFromState();
         renderStylePresetsGrid();
         populateSingleControls();
@@ -2649,24 +2716,31 @@
     function renderStyleLivePreview() {
         const sampleRoute = appData.routes[0];
         if (!sampleRoute) return;
-        const ori = uiState.stylePreviewOrientation;
+        const fmt = uiState.stylePreviewFormat || 'A4';
+        const ori = uiState.stylePreviewOrientation || 'portrait';
         const pMode = uiState.stylePreviewMode || 'route';
+        const zoom = uiState.stylePreviewZoom || 'fit';
+
+        const dims = getPaperDimensionsMm(fmt, ori);
+        const oriLabel = ori === 'portrait' ? 'Verticale' : 'Orizzontale';
+        const metaEl = document.getElementById('style-preview-meta');
+        if (metaEl) metaEl.textContent = `${fmt} ${oriLabel} • ${dims.w} × ${dims.h} mm`;
 
         let html = '';
         if (pMode === 'multistop') {
             const stops = getAllIslandStops();
             const cap = stops.find(s => normStop(s) === 'capolinea pantelleria') || stops[0] || '';
-            html = renderSheetHtml({ mode: 'multistop', highlightStop: cap, format: 'A4', orientation: ori, tableLayout: 'auto' });
+            html = renderSheetHtml({ mode: 'multistop', highlightStop: cap, format: fmt, orientation: ori, tableLayout: 'auto' });
         } else if (pMode === 'fullboard') {
-            html = renderSheetHtml({ mode: 'fullboard', format: 'A4', orientation: ori, tableLayout: 'auto' });
+            html = renderSheetHtml({ mode: 'fullboard', format: fmt, orientation: ori, tableLayout: 'auto' });
         } else {
             const stops = getRouteUniqueStops(sampleRoute);
             const sampleStop = stops.find(s => normStop(s) === 'scauri') || stops[1] || stops[0] || '';
-            html = renderSheetHtml({ mode: 'route', route: sampleRoute, direction: 'both', highlightStop: sampleStop, format: 'A4', orientation: ori, tableLayout: 'auto' });
+            html = renderSheetHtml({ mode: 'route', route: sampleRoute, direction: 'both', highlightStop: sampleStop, format: fmt, orientation: ori, tableLayout: 'auto' });
         }
 
         const vp = document.getElementById('style-preview-viewport');
-        const autoFitted = mountScaledSheets(vp, [html], 'A4', ori, 'fit');
+        const autoFitted = mountScaledSheets(vp, [html], fmt, ori, zoom);
         document.getElementById('style-autofit-badge').style.display = autoFitted ? 'inline-flex' : 'none';
     }
 
@@ -2690,6 +2764,7 @@
             renderAllStopsDirectory();
             renderQrManager();
         } else if (tabName === 'style') {
+            renderCustomTemplatesPanel();
             renderStylePresetsGrid();
             syncStyleInputsFromState();
             renderStyleLivePreview();
@@ -2709,8 +2784,25 @@
         });
         document.getElementById('modal-confirm').addEventListener('click', () => {
             const cb = modalConfirmCb;
-            closeConfirmModal();
-            if (typeof cb === 'function') cb();
+            if (modalIsPrompt) {
+                const val = document.getElementById('modal-input').value.trim();
+                if (!val) {
+                    showToast('Inserisci un nome valido.', 'error');
+                    document.getElementById('modal-input').focus();
+                    return;
+                }
+                closeConfirmModal();
+                if (typeof cb === 'function') cb(val);
+            } else {
+                closeConfirmModal();
+                if (typeof cb === 'function') cb();
+            }
+        });
+        document.getElementById('modal-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('modal-confirm').click();
+            }
         });
 
         /* --- EVENTI PAGINA 1 (STAMPA SINGOLA) --- */
@@ -2770,14 +2862,21 @@
         });
 
         document.getElementById('quick-preset-select').addEventListener('change', (e) => {
-            if (STYLE_PRESETS[e.target.value]) applyStylePreset(e.target.value);
+            const v = e.target.value;
+            if (v.startsWith('tpl::')) selectCustomTemplate(v.slice(5));
+            else if (STYLE_PRESETS[v]) applyStylePreset(v);
         });
 
         document.getElementById('btn-cycle-style').addEventListener('click', () => {
-            const keys = Object.keys(STYLE_PRESETS);
-            const curIdx = keys.indexOf(appData.style.id);
-            const nextKey = keys[(curIdx + 1) % keys.length];
-            applyStylePreset(nextKey);
+            const options = [
+                ...(appData.customTemplates || []).map(t => `tpl::${t.id}`),
+                ...Object.keys(STYLE_PRESETS)
+            ];
+            const curVal = appData.activeTemplateId ? `tpl::${appData.activeTemplateId}` : appData.style.id;
+            const curIdx = options.indexOf(curVal);
+            const nextVal = options[(curIdx + 1) % options.length];
+            if (nextVal.startsWith('tpl::')) selectCustomTemplate(nextVal.slice(5));
+            else applyStylePreset(nextVal);
         });
 
         document.getElementById('btn-goto-style').addEventListener('click', () => switchTab('style'));
@@ -3066,10 +3165,46 @@
             showToast(changed ? `Fermate formattate con Prima Lettera Maiuscola.` : 'Nessuna modifica necessaria.', 'success');
         });
 
-        // QR Globale & filtro fermate
+        // Modalità Link QR Automatico & Globale
+        document.querySelectorAll('#qr-mode-group .seg-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                appData.qr.mode = btn.dataset.qrmode === 'comune' ? 'comune' : 'smart';
+                saveData();
+                renderQrManager();
+                showToast(
+                    appData.qr.mode === 'smart'
+                        ? 'Modalità QR Diretto Orari Mobile attivata!'
+                        : 'Modalità Link Portale Comune / Manuale attivata.',
+                    'success'
+                );
+            });
+        });
+
+        document.getElementById('qr-viewer-base-url').addEventListener('input', (e) => {
+            appData.qr.viewerBaseUrl = e.target.value.trim() || DEFAULT_VIEWER_URL;
+            const openBtn = document.getElementById('btn-qr-open-viewer');
+            if (openBtn) openBtn.href = appData.qr.viewerBaseUrl;
+            scheduleSave();
+            renderQrManager();
+        });
+
+        document.getElementById('btn-qr-detect-url').addEventListener('click', () => {
+            let detected = DEFAULT_VIEWER_URL;
+            try {
+                if (/^https?:/i.test(window.location.protocol)) {
+                    detected = new URL('orari.html', window.location.href).href;
+                }
+            } catch (_) {}
+            appData.qr.viewerBaseUrl = detected;
+            saveData();
+            renderQrManager();
+            showToast('URL della pagina mobile aggiornato!', 'success');
+        });
+
         document.getElementById('qr-global-url').addEventListener('input', (e) => {
             appData.qr.globalUrl = e.target.value.trim() || DEFAULT_QR_URL;
             document.getElementById('qr-global-mini').innerHTML = generateQrSvg(appData.qr.globalUrl);
+            if (appData.qr.mode === 'comune') renderQrManager();
             scheduleSave();
         });
 
@@ -3144,7 +3279,148 @@
             );
         });
 
-        /* --- EVENTI PAGINA 4 (STILE, FRONTESPIZIO, BANNER & FOOTER/QR) --- */
+        /* --- EVENTI PAGINA 4 (MODELLI PERSONALIZZATI, STILE, FRONTESPIZIO, BANNER & FOOTER/QR) --- */
+        document.getElementById('custom-template-select').addEventListener('change', (e) => {
+            selectCustomTemplate(e.target.value || null);
+        });
+
+        document.getElementById('btn-tpl-new').addEventListener('click', () => {
+            const defName = `Modello ${(appData.customTemplates?.length || 0) + 1}`;
+            openPromptModal(
+                'Salva Nuovo Modello Personalizzato',
+                'Salva stile tabelle, frontespizio, banner e footer/QR correnti con un nome:',
+                defName,
+                (name) => {
+                    const tpl = {
+                        id: 'tpl-' + Date.now(),
+                        name,
+                        updatedAt: new Date().toISOString(),
+                        style: deepClone(appData.style),
+                        header: deepClone(appData.header),
+                        banner: deepClone(appData.banner),
+                        footer: deepClone(appData.footer)
+                    };
+                    if (!Array.isArray(appData.customTemplates)) appData.customTemplates = [];
+                    appData.customTemplates.push(tpl);
+                    appData.activeTemplateId = tpl.id;
+                    saveData();
+                    renderCustomTemplatesPanel();
+                    populateSingleControls();
+                    showToast(`Modello "${name}" salvato e attivato!`, 'success');
+                },
+                'Salva Modello'
+            );
+        });
+
+        document.getElementById('btn-tpl-dup').addEventListener('click', () => {
+            const activeTpl = (appData.customTemplates || []).find(t => t.id === appData.activeTemplateId);
+            const baseName = activeTpl ? `${activeTpl.name} (Copia)` : `Modello ${(appData.customTemplates?.length || 0) + 1} (Copia)`;
+            openPromptModal(
+                'Duplica Modello',
+                'Inserisci il nome per la copia del modello:',
+                baseName,
+                (name) => {
+                    const tpl = {
+                        id: 'tpl-' + Date.now(),
+                        name,
+                        updatedAt: new Date().toISOString(),
+                        style: deepClone(appData.style),
+                        header: deepClone(appData.header),
+                        banner: deepClone(appData.banner),
+                        footer: deepClone(appData.footer)
+                    };
+                    if (!Array.isArray(appData.customTemplates)) appData.customTemplates = [];
+                    appData.customTemplates.push(tpl);
+                    appData.activeTemplateId = tpl.id;
+                    saveData();
+                    renderCustomTemplatesPanel();
+                    populateSingleControls();
+                    showToast(`Copia "${name}" creata e attivata!`, 'success');
+                },
+                'Crea Copia'
+            );
+        });
+
+        document.getElementById('btn-tpl-rename').addEventListener('click', () => {
+            const activeTpl = (appData.customTemplates || []).find(t => t.id === appData.activeTemplateId);
+            if (!activeTpl) return;
+            openPromptModal(
+                'Rinomina Modello',
+                'Inserisci il nuovo nome del modello:',
+                activeTpl.name,
+                (name) => {
+                    activeTpl.name = name;
+                    activeTpl.updatedAt = new Date().toISOString();
+                    saveData();
+                    renderCustomTemplatesPanel();
+                    populateSingleControls();
+                    showToast(`Modello rinominato in "${name}".`, 'success');
+                },
+                'Rinomina'
+            );
+        });
+
+        document.getElementById('btn-tpl-del').addEventListener('click', () => {
+            const activeTpl = (appData.customTemplates || []).find(t => t.id === appData.activeTemplateId);
+            if (!activeTpl) return;
+            openConfirmModal(
+                'Elimina Modello Personalizzato',
+                `Vuoi davvero eliminare il modello "${activeTpl.name}"? (Le tratte e gli orari non verranno toccati.)`,
+                () => {
+                    appData.customTemplates = appData.customTemplates.filter(t => t.id !== activeTpl.id);
+                    appData.activeTemplateId = null;
+                    saveData();
+                    renderCustomTemplatesPanel();
+                    populateSingleControls();
+                    showToast(`Modello "${activeTpl.name}" eliminato.`, 'info');
+                },
+                'Elimina',
+                true
+            );
+        });
+
+        document.getElementById('btn-tpl-export-one').addEventListener('click', () => {
+            const activeTpl = (appData.customTemplates || []).find(t => t.id === appData.activeTemplateId);
+            if (!activeTpl) return;
+            const slug = activeTpl.name.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'modello';
+            exportTemplatesBundle([activeTpl], `modello-${slug}.json`);
+            showToast(`Modello "${activeTpl.name}" esportato!`, 'success');
+        });
+
+        document.getElementById('btn-tpl-export-all').addEventListener('click', () => {
+            const list = (appData.customTemplates && appData.customTemplates.length)
+                ? appData.customTemplates
+                : [{
+                    id: 'tpl-bozza-' + Date.now(),
+                    name: 'Bozza Esportata',
+                    style: appData.style,
+                    header: appData.header,
+                    banner: appData.banner,
+                    footer: appData.footer
+                }];
+            exportTemplatesBundle(list, `modelli-mtb-pantelleria-${new Date().toISOString().slice(0, 10)}.json`);
+            showToast(`Esportati ${list.length} ${list.length === 1 ? 'modello' : 'modelli'}!`, 'success');
+        });
+
+        document.getElementById('btn-tpl-import').addEventListener('click', () => {
+            document.getElementById('import-tpl-file').click();
+        });
+
+        document.getElementById('import-tpl-file').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    importTemplatesFromJson(JSON.parse(reader.result));
+                } catch (err) {
+                    showToast('File modello non valido: ' + err.message, 'error');
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        });
+
         document.querySelectorAll('#style-subtabs .subtab').forEach(btn => {
             btn.addEventListener('click', () => {
                 uiState.styleSubtab = btn.dataset.ssub;
@@ -3414,18 +3690,28 @@
             renderStyleLivePreview();
         });
 
-        document.getElementById('style-preview-orient').addEventListener('change', (e) => {
-            uiState.stylePreviewOrientation = e.target.value;
+        document.getElementById('style-preview-format').addEventListener('change', (e) => {
+            const [fmt, ori] = e.target.value.split('|');
+            uiState.stylePreviewFormat = fmt || 'A4';
+            uiState.stylePreviewOrientation = ori || 'portrait';
             renderStyleLivePreview();
+        });
+
+        document.querySelectorAll('#style-zoom-group .zoom-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                uiState.stylePreviewZoom = btn.dataset.zoom;
+                document.querySelectorAll('#style-zoom-group .zoom-btn').forEach(b => b.classList.toggle('active', b === btn));
+                renderStyleLivePreview();
+            });
         });
 
         let resizeTimeout = null;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(() => {
-                if (uiState.activeTab === 'single' && uiState.singleZoom === 'fit') renderSinglePreview();
-                if (uiState.activeTab === 'batch' && uiState.batchZoom === 'fit') renderBatchPreview();
-                if (uiState.activeTab === 'style') renderStyleLivePreview();
+                if (uiState.activeTab === 'single' && (uiState.singleZoom === 'fit' || uiState.singleZoom === 'width')) renderSinglePreview();
+                if (uiState.activeTab === 'batch' && (uiState.batchZoom === 'fit' || uiState.batchZoom === 'width')) renderBatchPreview();
+                if (uiState.activeTab === 'style' && (uiState.stylePreviewZoom === 'fit' || uiState.stylePreviewZoom === 'width')) renderStyleLivePreview();
             }, 140);
         });
     }

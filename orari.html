@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#182334" />
+    <title>Orari Bus Pantelleria — Prossime Corse &amp; Percorsi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --muted: #475569;
+            --soft: #64748b;
+            --primary: #182334;
+            --blue: #1e3a5f;
+            --accent: #e8a81e;
+            --accent-bg: #fef9c3;
+            --accent-border: #d97706;
+            --green: #15803d;
+            --green-bg: #dcfce7;
+            --green-border: #86efac;
+            --sky-bg: #e0f2fe;
+            --sky-border: #38bdf8;
+            --sky-text: #0c4a6e;
+            --radius: 14px;
+            --shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* Header compatto mobile-first */
+        .m-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--primary);
+            color: #ffffff;
+            border-bottom: 3px solid var(--accent);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+        }
+
+        .m-header-inner {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .m-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .m-logo-chip {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 4px 7px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .m-logo-chip svg {
+            height: 25px;
+            width: auto;
+            display: block;
+        }
+
+        .m-title {
+            font-weight: 800;
+            font-size: 15.5px;
+            line-height: 1.15;
+            letter-spacing: -0.01em;
+        }
+
+        .m-sub {
+            font-size: 11.5px;
+            color: #cbd5e1;
+            margin-top: 1px;
+        }
+
+        .m-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clock-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .clock-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4ade80;
+        }
+
+        .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .btn-home:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        /* Main container */
+        .m-main {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 14px 12px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 12px 14px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .card-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Hero Prossimo Bus */
+        .hero-next {
+            background: linear-gradient(135deg, #182334 0%, #1e3a5f 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius);
+            box-shadow: 0 8px 24px rgba(24, 35, 52, 0.22);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hero-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #fde047;
+        }
+
+        .hero-stop-title {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-top: 2px;
+        }
+
+        .hero-route-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hero-sunday-banner {
+            background: rgba(254, 243, 199, 0.16);
+            border: 1px solid rgba(253, 224, 71, 0.45);
+            color: #fef3c7;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .next-bus-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 11px;
+            padding: 13px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .next-bus-time {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            color: #ffffff;
+        }
+
+        .countdown-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #111827;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        .countdown-badge.now {
+            background: #4ade80;
+            color: #052e16;
+        }
+
+        .next-bus-meta {
+            font-size: 13px;
+            color: #e2e8f0;
+            margin-top: 4px;
+        }
+
+        .next-other-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            font-size: 12.5px;
+            color: #cbd5e1;
+        }
+
+        .mini-time-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Form & Controls */
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .select, .input {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 9px;
+            background: #ffffff;
+            color: var(--text);
+            font-size: 14.5px;
+            font-weight: 600;
+        }
+
+        .select:focus, .input:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.14);
+        }
+
+        .planner-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            gap: 8px;
+            align-items: end;
+        }
+
+        @media (max-width: 640px) {
+            .planner-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-swap {
+            padding: 10px 13px;
+            border-radius: 9px;
+            border: 1.5px solid var(--border-strong);
+            background: var(--surface-2);
+            font-weight: 700;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .btn-swap:hover {
+            background: #e2e8f0;
+        }
+
+        /* Risultati Calcolatore Percorso */
+        .trip-card {
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 13px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .trip-card.is-next {
+            border-color: var(--green-border);
+            background: #f0fdf4;
+        }
+
+        .trip-card.is-past {
+            opacity: 0.68;
+            background: #f8fafc;
+        }
+
+        .trip-times {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 19px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+        }
+
+        .trip-arrow {
+            color: var(--soft);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .trip-duration {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .trip-meta {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .badge-green {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .badge-amber {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            color: var(--soft);
+            background: var(--surface-2);
+            border-radius: 8px;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+        }
+
+        /* Direction toggle & Timetable */
+        .dir-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .dir-tab {
+            border: none;
+            background: transparent;
+            padding: 9px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .dir-tab.active {
+            background: #ffffff;
+            color: var(--blue);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+
+        .tt-scroll {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .m-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .m-table th, .m-table td {
+            border: 1px solid var(--border);
+            padding: 7px 8px;
+            white-space: nowrap;
+        }
+
+        .m-table thead th {
+            background: #f1f5f9;
+            color: var(--text);
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .m-table thead th.stop-col {
+            text-align: left;
+            position: sticky;
+            left: 0;
+            z-index: 3;
+            background: #f1f5f9;
+        }
+
+        .m-table td.stop-col {
+            font-weight: 700;
+            text-align: left;
+            position: sticky;
+            left: 0;
+            z-index: 2;
+            background: #ffffff;
+        }
+
+        .m-table td.time-col {
+            text-align: center;
+        }
+
+        .m-table td.time-empty {
+            color: #94a3b8;
+        }
+
+        .m-table tr.row-origin td {
+            background: var(--accent-bg) !important;
+            border-top: 2px solid var(--accent-border);
+            border-bottom: 2px solid var(--accent-border);
+            font-weight: 700;
+        }
+
+        .m-table tr.row-origin td.stop-col {
+            border-left: 4px solid var(--accent-border);
+        }
+
+        .m-table tr.row-dest td {
+            background: var(--sky-bg) !important;
+            color: var(--sky-text);
+            border-top: 1.5px solid var(--sky-border);
+            border-bottom: 1.5px solid var(--sky-border);
+        }
+
+        .m-table td.cell-next-bus {
+            background: var(--green) !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            box-shadow: inset 0 0 0 2px #14532d;
+        }
+
+        .tag-inline {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            vertical-align: middle;
+        }
+
+        .tag-seiqui {
+            background: var(--accent-border);
+            color: #ffffff;
+        }
+
+        .tag-arrivo {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        /* Route cards (Home & Multi-line) */
+        .routes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 10px;
+        }
+
+        .route-card-btn {
+            text-align: left;
+            padding: 13px 14px;
+            border-radius: 11px;
+            border: 1.5px solid var(--border);
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .route-card-btn:hover {
+            border-color: var(--blue);
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.1);
+        }
+
+        .route-card-title {
+            font-weight: 800;
+            font-size: 14.5px;
+            color: var(--blue);
+        }
+
+        .route-card-sub {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Departures board (Multi-linea per fermata) */
+        .dep-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .dep-row:hover {
+            border-color: var(--blue);
+            background: #f8fafc;
+        }
+
+        .dep-row.is-first {
+            border-color: var(--green-border);
+            background: #f0fdf4;
+        }
+
+        .dep-time {
+            font-size: 20px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+            min-width: 60px;
+        }
+
+        /* Footer */
+        .m-footer {
+            max-width: 920px;
+            margin: 0 auto 24px;
+            padding: 0 14px;
+            text-align: center;
+            font-size: 12.5px;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-comune {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: 9px;
+            background: #ffffff;
+            border: 1.5px solid var(--border-strong);
+            color: var(--blue);
+            font-weight: 700;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .btn-comune:hover {
+            border-color: var(--blue);
+            background: #f8fafc;
+        }
+
+        details summary {
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--blue);
+            padding: 6px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="m-header">
+        <div class="m-header-inner">
+            <div class="m-brand">
+                <div class="m-logo-chip" id="m-logo-slot"></div>
+                <div>
+                    <div class="m-title">Orari Bus Pantelleria</div>
+                    <div class="m-sub" id="m-validity-sub">In vigore dal 14 sett. 2026 • Lun–Sab (escluso festivi)</div>
+                </div>
+            </div>
+            <div class="m-header-right">
+                <div class="clock-pill" id="m-clock-pill">
+                    <span class="clock-dot"></span>
+                    <span id="m-clock-text">--:--</span>
+                </div>
+                <button type="button" class="btn-home" id="btn-m-home" style="display:none;">Tutte le linee</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="m-main" id="m-app-root"></main>
+
+    <footer class="m-footer">
+        <a class="btn-comune" id="m-comune-link" href="https://pantelleria.comune.digital/trasporti-dal-15-giugno"
+            target="_blank" rel="noopener noreferrer">
+            Apri sezione ufficiale Comune di Pantelleria ↗
+        </a>
+        <div>
+            <strong>Marsala Travel Bus s.r.l.</strong> • <a href="index.html" style="color:var(--blue);font-weight:600;">Generatore Stampa Fermate</a>
+        </div>
+    </footer>
+
+    <script src="routes-data.js"></script>
+    <script src="orari.js"></script>
+</body>
+
+</html>

@@ -252,9 +252,11 @@
                                 <span class="hint">Zoom:</span>
                                 <div class="zoom-group" id="single-zoom-group">
                                     <button type="button" class="zoom-btn active" data-zoom="fit">Adatta</button>
+                                    <button type="button" class="zoom-btn" data-zoom="width">Largh.</button>
                                     <button type="button" class="zoom-btn" data-zoom="0.5">50%</button>
                                     <button type="button" class="zoom-btn" data-zoom="0.75">75%</button>
                                     <button type="button" class="zoom-btn" data-zoom="1">100%</button>
+                                    <button type="button" class="zoom-btn" data-zoom="1.25">125%</button>
                                 </div>
                             </div>
                         </div>
@@ -543,7 +545,36 @@
                         <div class="stack">
                             <div class="card">
                                 <div class="card-header">
-                                    <h3 class="card-title">Link QR Predefinito Globale (App Comune di Pantelleria)</h3>
+                                    <h3 class="card-title">Modalità Link QR Automatico</h3>
+                                    <span class="badge badge-green" id="qr-mode-badge">Diretto Orari Mobile</span>
+                                </div>
+                                <div class="card-body stack-sm">
+                                    <div class="field">
+                                        <label class="field-label">Cosa deve aprire il QR Code stampato sulle fermate?</label>
+                                        <div class="seg-group" id="qr-mode-group">
+                                            <button type="button" class="seg-btn active" data-qrmode="smart">Link Diretto Orari Mobile (Linea + Fermata)</button>
+                                            <button type="button" class="seg-btn" data-qrmode="comune">Link Portale Comune / Manuale</button>
+                                        </div>
+                                    </div>
+                                    <div id="qr-smart-settings" class="stack-sm">
+                                        <div class="row" style="align-items:flex-end;">
+                                            <div class="field" style="flex:1;min-width:260px;">
+                                                <label class="field-label" for="qr-viewer-base-url">URL Base Pagina Mobile (<code>orari.html</code> su GitHub Pages)</label>
+                                                <input type="url" id="qr-viewer-base-url" class="input" />
+                                            </div>
+                                            <button type="button" class="btn btn-sm" id="btn-qr-detect-url" title="Imposta l'indirizzo del sito corrente">Usa URL attuale</button>
+                                            <a id="btn-qr-open-viewer" class="btn btn-sm btn-primary" href="orari.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Apri pagina mobile ↗</a>
+                                        </div>
+                                        <div class="hint">
+                                            In modalità <strong>Diretto Orari Mobile</strong> ogni foglio genera automaticamente un QR univoco (es. <code>orari.html?linea=linea-rekale&amp;fermata=Scauri</code>) che mostra subito il prossimo bus, il calcolo percorso verso la fermata di arrivo e la tabella già evidenziata. Eventuali link manuali per singola fermata o tratta hanno comunque sempre la priorità.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Link QR Predefinito Globale (Portale Comune di Pantelleria)</h3>
                                 </div>
                                 <div class="card-body">
                                     <div class="row" style="align-items:flex-end;">
@@ -590,7 +621,34 @@
             <section id="view-style" class="page-view">
                 <div class="split-layout wide-left">
                     <!-- Pannello controlli -->
-                    <aside class="stack">
+                    <aside class="stack style-sidebar">
+                        <!-- Gestione Modelli Personalizzati -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Modelli Personalizzati</h2>
+                                <span class="badge" id="tpl-active-badge">Bozza libera</span>
+                            </div>
+                            <div class="card-body stack-sm">
+                                <div class="field">
+                                    <label class="field-label" for="custom-template-select">Seleziona modello da usare o modificare</label>
+                                    <select id="custom-template-select" class="select"></select>
+                                </div>
+                                <div class="row">
+                                    <button type="button" class="btn btn-sm btn-primary" id="btn-tpl-new">+ Salva Nuovo</button>
+                                    <button type="button" class="btn btn-sm" id="btn-tpl-dup">Duplica</button>
+                                    <button type="button" class="btn btn-sm" id="btn-tpl-rename">Rinomina</button>
+                                    <button type="button" class="btn btn-sm btn-danger" id="btn-tpl-del">Elimina</button>
+                                </div>
+                                <div class="row">
+                                    <button type="button" class="btn btn-sm" id="btn-tpl-export-one">Esporta Modello</button>
+                                    <button type="button" class="btn btn-sm" id="btn-tpl-export-all">Esporta Tutti</button>
+                                    <button type="button" class="btn btn-sm btn-accent" id="btn-tpl-import">Importa (.json)</button>
+                                    <input type="file" id="import-tpl-file" accept=".json,application/json" style="display:none;" />
+                                </div>
+                                <div class="hint" id="tpl-sync-hint">Ogni modifica fatta qui sotto aggiorna automaticamente il modello attivo selezionato.</div>
+                            </div>
+                        </div>
+
                         <div class="card">
                             <div class="card-header">
                                 <div class="subtabs style-subtabs-grid" id="style-subtabs">
@@ -954,7 +1012,8 @@
                     <div class="preview-shell">
                         <div class="preview-toolbar">
                             <div class="row">
-                                <span class="badge badge-green">Anteprima Live in Tempo Reale</span>
+                                <span class="badge badge-blue" id="style-preview-meta">A4 Verticale • 210 × 297 mm</span>
+                                <span class="badge badge-green">Anteprima Live</span>
                                 <span class="badge badge-amber" id="style-autofit-badge" style="display:none;">Auto-adattato al foglio</span>
                             </div>
                             <div class="row">
@@ -964,11 +1023,21 @@
                                     <option value="multistop">Multi-Linea (Capolinea Pantelleria)</option>
                                     <option value="fullboard">Tabellone Completo</option>
                                 </select>
-                                <select id="style-preview-orient" class="select"
+                                <select id="style-preview-format" class="select"
                                     style="width:auto;padding:4px 8px;font-size:12px;">
-                                    <option value="portrait">A4 Verticale</option>
-                                    <option value="landscape">A4 Orizzontale</option>
+                                    <option value="A4|portrait">A4 Verticale</option>
+                                    <option value="A4|landscape">A4 Orizzontale</option>
+                                    <option value="A3|portrait">A3 Verticale</option>
+                                    <option value="A3|landscape">A3 Orizzontale</option>
                                 </select>
+                                <div class="zoom-group" id="style-zoom-group">
+                                    <button type="button" class="zoom-btn active" data-zoom="fit">Adatta</button>
+                                    <button type="button" class="zoom-btn" data-zoom="width">Largh.</button>
+                                    <button type="button" class="zoom-btn" data-zoom="0.5">50%</button>
+                                    <button type="button" class="zoom-btn" data-zoom="0.75">75%</button>
+                                    <button type="button" class="zoom-btn" data-zoom="1">100%</button>
+                                    <button type="button" class="zoom-btn" data-zoom="1.25">125%</button>
+                                </div>
                             </div>
                         </div>
                         <div class="preview-viewport" id="style-preview-viewport">
@@ -984,11 +1053,14 @@
     <!-- Palcoscenico nascosto dedicato alla stampa nativa (window.print) -->
     <div id="print-stage" aria-hidden="true"></div>
 
-    <!-- Modale personalizzato per conferme sicure (senza alert/confirm nativi) -->
+    <!-- Modale personalizzato per conferme sicure e input nome (senza alert/confirm/prompt nativi) -->
     <div class="modal-backdrop no-print" id="custom-modal" role="dialog" aria-modal="true">
         <div class="modal-box">
             <div class="modal-header" id="modal-title">Conferma</div>
-            <div class="modal-body" id="modal-message"></div>
+            <div class="modal-body">
+                <div id="modal-message"></div>
+                <input type="text" id="modal-input" class="input" style="display:none;margin-top:10px;" />
+            </div>
             <div class="modal-footer">
                 <button type="button" class="btn" id="modal-cancel">Annulla</button>
                 <button type="button" class="btn btn-primary" id="modal-confirm">Conferma</button>
@@ -999,6 +1071,7 @@
     <!-- Contenitore Toast -->
     <div id="toast-container" class="no-print"></div>
 
+    <script src="routes-data.js"></script>
     <script src="app.js"></script>
 </body>
 
